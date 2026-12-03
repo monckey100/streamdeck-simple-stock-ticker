@@ -44,6 +44,15 @@
             outline: none;
             border-color: #0e6fc5;
         }
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin: 8px 0 0;
+        }
+        .checkbox-label input {
+            margin: 0;
+        }
         .info {
             font-size: 11px;
             color: #999;
@@ -56,6 +65,16 @@
         <label for="symbol">Stock Symbol</label>
         <input type="text" id="symbol" placeholder="e.g., AAPL, TSLA, MSFT" value="AAPL">
         <div class="info">Enter the stock ticker symbol (e.g., AAPL, TSLA, MSFT)</div>
+    </div>
+
+    <div class="sdpi-item">
+        <label for="nickname">Nickname</label>
+        <input type="text" id="nickname" placeholder="Optional, e.g., Apple">
+        <label class="checkbox-label">
+            <input type="checkbox" id="replaceTicker">
+            Replace ticker
+        </label>
+        <div class="info">Shown above the stock symbol, or instead of it if checked</div>
     </div>
 
     <div class="sdpi-item">
@@ -109,6 +128,10 @@
                         document.getElementById('symbol').value = settings.symbol;
                     }
 
+                    // Load nickname from settings
+                    document.getElementById('nickname').value = settings.nickname || '';
+                    document.getElementById('replaceTicker').checked = settings.replaceTicker === true;
+
                     // Load data source from settings
                     if (settings.dataSource) {
                         document.getElementById('dataSource').value = settings.dataSource;
@@ -153,6 +176,8 @@
             const symbol = document.getElementById('symbol').value.trim().toUpperCase();
             const dataSource = document.getElementById('dataSource').value;
             const apiKey = document.getElementById('apiKey').value.trim();
+            const nickname = document.getElementById('nickname').value.trim();
+            const replaceTicker = document.getElementById('replaceTicker').checked;
 
             if (websocket && websocket.readyState === 1) {
                 const json = {
@@ -161,7 +186,9 @@
                     payload: {
                         symbol: symbol,
                         dataSource: dataSource,
-                        apiKey: apiKey
+                        apiKey: apiKey,
+                        nickname: nickname,
+                        replaceTicker: replaceTicker
                     }
                 };
                 websocket.send(JSON.stringify(json));
@@ -174,6 +201,9 @@
             // Auto-uppercase as user types
             this.value = this.value.toUpperCase();
         });
+
+        document.getElementById('nickname').addEventListener('change', saveSettings);
+        document.getElementById('replaceTicker').addEventListener('change', saveSettings);
 
         document.getElementById('dataSource').addEventListener('change', function() {
             toggleApiKeyField();

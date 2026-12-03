@@ -70,6 +70,10 @@ Enter any valid ticker symbol:
 - `MSFT` - Microsoft Corporation
 - `GOOGL` - Alphabet Inc.
 
+### Nickname
+
+Optionally enter a nickname to show above the stock symbol. Check **Replace ticker** to show it instead of the symbol.
+
 ## Troubleshooting
 
 **Plugin not showing:** Restart Stream Deck, verify Node.js is installed (`node -v`)

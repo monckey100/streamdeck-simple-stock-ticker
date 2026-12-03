@@ -19,6 +19,13 @@ function formatPercent(changePercent) {
     return (changePercent >= 0 ? '+' : '') + changePercent.toFixed(2) + '%';
 }
 
+function formatLabel(symbol, nickname, replaceTicker) {
+    if (!nickname) {
+        return symbol;
+    }
+    return replaceTicker ? nickname : nickname + '\n' + symbol;
+}
+
 function formatTitle(symbol, price, changePercent, isAfterHours) {
     if (price === null) {
         return 'ERROR';
@@ -122,6 +129,21 @@ describe('Stock Ticker Plugin - Unit Tests', function() {
         });
     });
     
+    describe('formatLabel', function() {
+        it('should show the symbol when there is no nickname', function() {
+            assert.strictEqual(formatLabel('AAPL', '', false), 'AAPL');
+            assert.strictEqual(formatLabel('AAPL', '', true), 'AAPL');
+        });
+
+        it('should show the nickname above the symbol', function() {
+            assert.strictEqual(formatLabel('AAPL', 'Apple', false), 'Apple\nAAPL');
+        });
+
+        it('should replace the symbol with the nickname', function() {
+            assert.strictEqual(formatLabel('AAPL', 'Apple', true), 'Apple');
+        });
+    });
+
     describe('formatTitle', function() {
         it('should format regular market hours title', function() {
             const title = formatTitle('AAPL', 150.50, 3.79, false);
@@ -284,6 +306,7 @@ module.exports = {
     formatPrice,
     formatChange,
     formatPercent,
+    formatLabel,
     formatTitle,
     determineState,
     parseYahooFinanceResponse
