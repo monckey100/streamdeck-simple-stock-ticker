@@ -26,6 +26,17 @@ function formatLabel(symbol, nickname, replaceTicker) {
     return replaceTicker ? nickname : nickname + '\n' + symbol;
 }
 
+const DEFAULT_UPDATE_FREQUENCY = 15;
+const MAX_UPDATE_FREQUENCY = 86400;
+
+function parseUpdateFrequency(value) {
+    const seconds = Number(value);
+    if (!(seconds >= 1)) {
+        return DEFAULT_UPDATE_FREQUENCY;
+    }
+    return Math.min(seconds, MAX_UPDATE_FREQUENCY);
+}
+
 function formatTitle(symbol, price, changePercent, isAfterHours) {
     if (price === null) {
         return 'ERROR';
@@ -141,6 +152,23 @@ describe('Stock Ticker Plugin - Unit Tests', function() {
 
         it('should replace the symbol with the nickname', function() {
             assert.strictEqual(formatLabel('AAPL', 'Apple', true), 'Apple');
+        });
+    });
+
+    describe('parseUpdateFrequency', function() {
+        it('should use the configured number of seconds', function() {
+            assert.strictEqual(parseUpdateFrequency(5), 5);
+            assert.strictEqual(parseUpdateFrequency('30'), 30);
+        });
+
+        it('should default to 15 seconds when missing or invalid', function() {
+            for (const value of [undefined, null, '', 'abc', 0, -5]) {
+                assert.strictEqual(parseUpdateFrequency(value), 15);
+            }
+        });
+
+        it('should cap at one day', function() {
+            assert.strictEqual(parseUpdateFrequency(1e9), 86400);
         });
     });
 
